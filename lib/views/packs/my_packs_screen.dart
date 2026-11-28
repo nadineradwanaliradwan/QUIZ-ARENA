@@ -58,6 +58,14 @@ class MyPacksScreen extends StatelessWidget {
               subtitle: Text(
                 ' ${pack['category']} - ${pack['questions']}  questions - by ${pack['creator']} ',
               ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(icon: Icon(Icons.play_arrow), onPressed: () {}),
+                  IconButton(icon: Icon(Icons.edit), onPressed: () {}),
+                  IconButton(icon: Icon(Icons.delete), onPressed: () {}),
+                ],
+              ),
             ),
           );
         },
