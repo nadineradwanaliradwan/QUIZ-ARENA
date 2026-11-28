@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/local/app_database.dart';
+import 'views/auth/auth_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +26,13 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: themeController.mode,
-        home: MyHomePage(title: 'Quiz Arena', themeController: themeController),
+        routes: {
+          LoginScreen.routeName: (_) => const LoginScreen(),
+          RegisterScreen.routeName: (_) => const RegisterScreen(),
+          ForgotPasswordScreen.routeName: (_) => const ForgotPasswordScreen(),
+          '/home': (_) =>
+              MyHomePage(title: 'Quiz Arena', themeController: themeController),
+        },
       ),
     );
   }
