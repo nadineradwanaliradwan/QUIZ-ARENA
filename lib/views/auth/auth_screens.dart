@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../home/home_screen.dart';
 
 // Login, Register and Forgot password: layout only for now. Each form keeps
 // its text in controllers owned by the screen's State, so typed text survives
@@ -60,13 +61,16 @@ class _LoginScreenState extends State<LoginScreen> {
           child: const Text('Login'),
         ),
         OutlinedButton(
-          // ponytail: guest goes straight to the placeholder home; real guest
-          // sign-in comes with Firebase Auth.
-          onPressed: () => Navigator.pushReplacementNamed(context, '/home'),
+          // ponytail: guest goes straight to Home; real guest sign-in comes
+          // with Firebase Auth.
+          onPressed: () =>
+              Navigator.pushReplacementNamed(context, HomeScreen.routeName),
           child: const Text('Continue as guest'),
         ),
-        Row(
-          mainAxisAlignment: .center,
+        // Wrap, not Row: drops "Register" to a new line on narrow screens.
+        Wrap(
+          alignment: .center,
+          crossAxisAlignment: .center,
           children: [
             const Text("Don't have an account?"),
             TextButton(
