@@ -46,30 +46,44 @@ class MyPacksScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(title: const Text('My Packs')),
-      body: ListView.builder(
-        itemCount: packs.length,
-        itemBuilder: (context, index) {
-          final pack = packs[index];
-          return Card(
-            child: ListTile(
-              title: Text(pack['title'] as String),
-              subtitle: Text(
-                ' ${pack['category']} - ${pack['questions']}  questions - by ${pack['creator']} ',
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(icon: Icon(Icons.play_arrow), onPressed: () {}),
-                  IconButton(icon: Icon(Icons.edit), onPressed: () {}),
-                  IconButton(icon: Icon(Icons.delete), onPressed: () {}),
-                ],
-              ),
-            ),
-          );
-        },
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        child: Icon(Icons.add),
       ),
+      body: packs.isEmpty
+          ? const Center(child: Text('No packs yet. Tap + to create one.'))
+          : GridView.builder(
+              itemCount: packs.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: width > 600 ? 2 : 1,
+                mainAxisExtent: 90,
+              ),
+              itemBuilder: (context, index) {
+                final pack = packs[index];
+                return Card(
+                  child: ListTile(
+                    title: Text(pack['title'] as String),
+                    subtitle: Text(
+                      ' ${pack['category']} - ${pack['questions']}  questions - by ${pack['creator']} ',
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.play_arrow),
+                          onPressed: () {},
+                        ),
+                        IconButton(icon: Icon(Icons.edit), onPressed: () {}),
+                        IconButton(icon: Icon(Icons.delete), onPressed: () {}),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
