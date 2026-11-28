@@ -5,6 +5,7 @@ import 'core/theme/theme_controller.dart';
 import 'data/local/app_database.dart';
 import 'views/auth/auth_screens.dart';
 import 'views/home/home_screen.dart';
+import 'views/profile/profile_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,8 +32,9 @@ class MyApp extends StatelessWidget {
           LoginScreen.routeName: (_) => const LoginScreen(),
           RegisterScreen.routeName: (_) => const RegisterScreen(),
           ForgotPasswordScreen.routeName: (_) => const ForgotPasswordScreen(),
-          HomeScreen.routeName: (_) =>
-              HomeScreen(themeController: themeController),
+          HomeScreen.routeName: (_) => const HomeScreen(),
+          SettingsScreen.routeName: (_) =>
+              SettingsScreen(themeController: themeController),
         },
       ),
     );

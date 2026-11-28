@@ -1,23 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/theme_controller.dart';
+import '../profile/profile_screens.dart';
 
 /// The hub every game mode starts from, plus the bottom navigation to Packs,
 /// Leaderboards and Profile. Layout only for now: [nickname] and [streak]
 /// will come from the player's view-model, and the tiles get wired to Game
 /// Setup when it lands.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({
-    super.key,
-    required this.themeController,
-    this.nickname = 'Guest',
-    this.streak = 0,
-  });
+  const HomeScreen({super.key, this.nickname = 'Guest', this.streak = 0});
 
   static const routeName = '/home';
 
-  final ThemeController themeController;
   final String nickname;
   final int streak;
 
@@ -42,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         title: Text(_tab == 0 ? 'Quiz Arena' : _tabs[_tab].label),
@@ -53,20 +46,21 @@ class _HomeScreenState extends State<HomeScreen> {
             // ponytail: no-op until speech recognition is wired (Role 3).
             onPressed: () {},
           ),
-          // Temporary: moves to the Settings screen when Profile is built.
-          IconButton(
-            tooltip: 'Switch theme',
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => widget.themeController.setMode(
-              isDark ? ThemeMode.light : ThemeMode.dark,
+          if (_tab == 3)
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () =>
+                  Navigator.pushNamed(context, SettingsScreen.routeName),
             ),
-          ),
         ],
       ),
       body: SafeArea(
-        child: _tab == 0
-            ? _HomeTab(nickname: widget.nickname, streak: widget.streak)
-            : Center(child: Text('${_tabs[_tab].label} coming soon')),
+        child: switch (_tab) {
+          0 => _HomeTab(nickname: widget.nickname, streak: widget.streak),
+          3 => ProfileTab(nickname: widget.nickname),
+          _ => Center(child: Text('${_tabs[_tab].label} coming soon')),
+        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
