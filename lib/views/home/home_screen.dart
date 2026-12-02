@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../profile/profile_screens.dart';
+import '../leaderboard/leaderboard_screen.dart';
 
 /// The hub every game mode starts from, plus the bottom navigation to Packs,
 /// Leaderboards and Profile. Layout only for now: [nickname] and [streak]
@@ -58,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: switch (_tab) {
           0 => _HomeTab(nickname: widget.nickname, streak: widget.streak),
+          2 => const LeaderboardsScreen(),
           3 => ProfileTab(nickname: widget.nickname),
           _ => Center(child: Text('${_tabs[_tab].label} coming soon')),
         },
