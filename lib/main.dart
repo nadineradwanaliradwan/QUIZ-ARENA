@@ -4,6 +4,9 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/local/app_database.dart';
 import 'views/auth/auth_screens.dart';
+import 'views/game/board_screen.dart';
+import 'views/game/question_screen.dart';
+import 'views/game/results_screen.dart';
 import 'views/home/home_screen.dart';
 import 'views/profile/profile_screens.dart';
 
@@ -35,6 +38,9 @@ class MyApp extends StatelessWidget {
           HomeScreen.routeName: (_) => const HomeScreen(),
           SettingsScreen.routeName: (_) =>
               SettingsScreen(themeController: themeController),
+          GameBoardScreen.routeName: (_) => const GameBoardScreen(),
+          QuestionScreen.routeName: (_) => const QuestionScreen(),
+          ResultsScreen.routeName: (_) => const ResultsScreen(),
         },
       ),
     );
