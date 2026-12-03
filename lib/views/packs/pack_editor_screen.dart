@@ -11,6 +11,12 @@ class PackEditorScreen extends StatefulWidget {
 
 class _PackEditorScreenState extends State<PackEditorScreen> {
   int correctOption = 0;
+
+  final questions = [
+    'Who won the 2014 World Cup?',
+    'How many players are on a football team?',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,6 +121,33 @@ class _PackEditorScreenState extends State<PackEditorScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () {},
+            icon: const Icon(Icons.add),
+            label: const Text('Add question'),
+          ),
+          const SizedBox(height: 24),
+          const Text('Questions in this pack'),
+          const SizedBox(height: 8),
+          for (final q in questions)
+            Card(
+              child: ListTile(
+                title: Text(q),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(icon: const Icon(Icons.edit), onPressed: () {}),
+                    IconButton(
+                      icon: const Icon(Icons.delete),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 24),
+          FilledButton(onPressed: () {}, child: const Text('Save pack')),
         ],
       ),
     );
