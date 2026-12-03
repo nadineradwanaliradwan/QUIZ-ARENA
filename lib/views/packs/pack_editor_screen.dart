@@ -10,11 +10,113 @@ class PackEditorScreen extends StatefulWidget {
 }
 
 class _PackEditorScreenState extends State<PackEditorScreen> {
+  int correctOption = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Pack Editor')),
-      body: const Center(child: Text('Pack Editor')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Pack title',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Category',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text('New question'),
+          const SizedBox(height: 12),
+          const TextField(
+            maxLines: 2,
+            decoration: InputDecoration(
+              labelText: 'Question',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Option A',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Option B',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Option C',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Option D',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text('Correct answer'),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              ChoiceChip(
+                label: const Text('A'),
+                selected: correctOption == 0,
+                onSelected: (value) {
+                  setState(() {
+                    correctOption = 0;
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('B'),
+                selected: correctOption == 1,
+                onSelected: (value) {
+                  setState(() {
+                    correctOption = 1;
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('C'),
+                selected: correctOption == 2,
+                onSelected: (value) {
+                  setState(() {
+                    correctOption = 2;
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: const Text('D'),
+                selected: correctOption == 3,
+                onSelected: (value) {
+                  setState(() {
+                    correctOption = 3;
+                  });
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
