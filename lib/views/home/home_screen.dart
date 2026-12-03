@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/voice/spoken_option_matcher.dart';
+import '../../core/voice/voice_controller.dart';
 import '../profile/profile_screens.dart';
 
 /// The hub every game mode starts from, plus the bottom navigation to Packs,
@@ -8,12 +10,20 @@ import '../profile/profile_screens.dart';
 /// will come from the player's view-model, and the tiles get wired to Game
 /// Setup when it lands.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.nickname = 'Guest', this.streak = 0});
+  const HomeScreen({
+    super.key,
+    this.nickname = 'Guest',
+    this.streak = 0,
+    this.voice,
+  });
 
   static const routeName = '/home';
 
   final String nickname;
   final int streak;
+
+  /// Listens for a tab or Settings by voice; null disables the mic button.
+  final VoiceController? voice;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -34,17 +44,51 @@ class _HomeScreenState extends State<HomeScreen> {
     (label: 'Profile', icon: Icons.person_outline, selected: Icons.person),
   ];
 
+  Future<void> _voiceCommand() async {
+    final destinations = [for (final t in _tabs) t.label, 'Settings'];
+    String? message;
+    try {
+      final index = matchSpokenOption(await widget.voice!.hear(), destinations);
+      if (!mounted) return;
+      if (index == null) {
+        message = "Didn't catch that. Say ${destinations.join(', ')}.";
+      } else if (index < _tabs.length) {
+        setState(() => _tab = index);
+      } else {
+        Navigator.pushNamed(context, SettingsScreen.routeName);
+      }
+    } on VoiceException catch (e) {
+      message = e.message;
+    }
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final voice = widget.voice;
     return Scaffold(
       appBar: AppBar(
         title: Text(_tab == 0 ? 'Quiz Arena' : _tabs[_tab].label),
         actions: [
-          IconButton(
-            tooltip: 'Voice command',
-            icon: const Icon(Icons.mic_none),
-            // ponytail: no-op until speech recognition is wired (Role 3).
-            onPressed: () {},
+          ListenableBuilder(
+            listenable: voice ?? const AlwaysStoppedAnimation(0),
+            builder: (context, _) => IconButton(
+              tooltip: 'Voice command',
+              icon: Icon(
+                voice?.status == VoiceStatus.listening
+                    ? Icons.mic
+                    : Icons.mic_none,
+              ),
+              onPressed: voice == null ? null : _voiceCommand,
+            ),
           ),
           if (_tab == 3)
             IconButton(
