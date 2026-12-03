@@ -44,6 +44,12 @@ class VoiceController extends ChangeNotifier {
   /// Whether the current listen has reported that it is listening.
   var _sessionStarted = false;
 
+  /// Latest non-empty phrases of the current listen.
+  List<String> _latest = const [];
+
+  /// Ends the current listen once no new words have arrived for a while.
+  Timer? _settle;
+
   VoiceStatus get status => _status;
   var _status = VoiceStatus.idle;
 
@@ -80,21 +86,25 @@ class VoiceController extends ChangeNotifier {
     final Completer<List<String>> hearing;
     try {
       if (!_stt.isAvailable &&
-          !await _stt.initialize(onError: _onError, onStatus: _onStatus)) {
+          !await _stt.initialize(
+            onError: _onError,
+            onStatus: _onStatus,
+            finalTimeout: const Duration(milliseconds: 500),
+          )) {
         throw await _stt.hasPermission
             ? VoiceException.unavailable
             : VoiceException.denied;
       }
       hearing = _hearing = Completer<List<String>>();
       _sessionStarted = false;
+      _latest = const [];
       _setStatus(VoiceStatus.listening);
       await _stt.listen(
         onResult: _onResult,
         listenOptions: SpeechListenOptions(
           listenFor: listenFor,
-          pauseFor: const Duration(seconds: 3),
           localeId: 'en_US',
-          partialResults: false,
+          partialResults: true,
           cancelOnError: true,
         ),
       );
@@ -128,17 +138,25 @@ class VoiceController extends ChangeNotifier {
   }
 
   void _onResult(SpeechRecognitionResult result) {
-    if (!_sessionStarted || !result.finalResult) return;
-    _finish([
-      result.recognizedWords,
-      for (final a in result.alternates) a.recognizedWords,
-    ]);
+    if (!_sessionStarted || _hearing == null) return;
+    final phrases = [
+      for (final a in result.alternates)
+        if (a.recognizedWords.trim().isNotEmpty) a.recognizedWords,
+    ];
+    if (phrases.isEmpty) return;
+    _latest = phrases;
+    if (result.finalResult) return _finish(phrases);
+    _settle?.cancel();
+    _settle = Timer(const Duration(seconds: 1), () async {
+      await _stt.cancel();
+      _finish(_latest);
+    });
   }
 
   void _onStatus(String status) {
     if (status == SpeechToText.listeningStatus) _sessionStarted = true;
     if (status == SpeechToText.doneStatus && _sessionStarted) {
-      _finish(const []);
+      _finish(_latest);
     }
   }
 
@@ -150,7 +168,7 @@ class VoiceController extends ChangeNotifier {
       _setStatus(VoiceStatus.idle);
       hearing.completeError(VoiceException.denied);
     } else {
-      _finish(const []);
+      _finish(_latest);
     }
   }
 
@@ -158,6 +176,8 @@ class VoiceController extends ChangeNotifier {
     final hearing = _hearing;
     if (hearing == null) return;
     _hearing = null;
+    _settle?.cancel();
+    _settle = null;
     _setStatus(VoiceStatus.idle);
     hearing.complete([
       for (final p in phrases)
