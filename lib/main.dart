@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/voice/voice_controller.dart';
 import 'data/local/app_database.dart';
 import 'views/auth/auth_screens.dart';
+import 'views/game/board_screen.dart';
+import 'views/game/question_screen.dart';
+import 'views/game/results_screen.dart';
 import 'views/home/home_screen.dart';
 import 'views/profile/profile_screens.dart';
 
@@ -11,13 +15,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppDatabase.instance;
   final themeController = await ThemeController.load();
-  runApp(MyApp(themeController: themeController));
+  runApp(MyApp(themeController: themeController, voice: VoiceController()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.themeController});
+  const MyApp({super.key, required this.themeController, required this.voice});
 
   final ThemeController themeController;
+  final VoiceController voice;
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +37,12 @@ class MyApp extends StatelessWidget {
           LoginScreen.routeName: (_) => const LoginScreen(),
           RegisterScreen.routeName: (_) => const RegisterScreen(),
           ForgotPasswordScreen.routeName: (_) => const ForgotPasswordScreen(),
-          HomeScreen.routeName: (_) => const HomeScreen(),
+          HomeScreen.routeName: (_) => HomeScreen(voice: voice),
           SettingsScreen.routeName: (_) =>
               SettingsScreen(themeController: themeController),
+          GameBoardScreen.routeName: (_) => const GameBoardScreen(),
+          QuestionScreen.routeName: (_) => QuestionScreen(voice: voice),
+          ResultsScreen.routeName: (_) => const ResultsScreen(),
         },
       ),
     );

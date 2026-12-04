@@ -13,7 +13,7 @@ import 'package:sqflite/sqflite.dart';
 class AppDatabase {
   AppDatabase._();
 
-  static const version = 1;
+  static const version = 2;
   static const fileName = 'quiz_arena.db';
 
   /// SQL statements to run when moving up to each schema version.
@@ -29,6 +29,48 @@ class AppDatabase {
         last_played TEXT
       )
       ''',
+    ],
+    2: [
+      '''
+      CREATE TABLE matches (
+        id TEXT PRIMARY KEY,
+        mode TEXT NOT NULL,
+        player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+        score INTEGER NOT NULL,
+        started_at TEXT NOT NULL,
+        finished_at TEXT NOT NULL,
+        board_size INTEGER NOT NULL CHECK (board_size > 0)
+      )
+      ''',
+      '''
+      CREATE TABLE match_players (
+        match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+        seat INTEGER NOT NULL CHECK (seat BETWEEN 0 AND 3),
+        name TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        PRIMARY KEY (match_id, seat)
+      )
+      ''',
+      '''
+      CREATE TABLE match_answers (
+        id INTEGER PRIMARY KEY,
+        match_id TEXT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+        seat INTEGER NOT NULL DEFAULT 0,
+        question_id TEXT NOT NULL,
+        category TEXT NOT NULL,
+        question TEXT NOT NULL,
+        correct TEXT NOT NULL,
+        chosen TEXT,
+        is_correct INTEGER NOT NULL
+          CHECK (is_correct = COALESCE(chosen = correct, 0)),
+        time_taken_ms INTEGER NOT NULL CHECK (time_taken_ms >= 0),
+        points INTEGER NOT NULL,
+        FOREIGN KEY (match_id, seat) REFERENCES match_players(match_id, seat)
+      )
+      ''',
+      'CREATE INDEX idx_match_answers_match_id ON match_answers(match_id)',
+      'CREATE INDEX idx_matches_player_started '
+          'ON matches(player_id, started_at)',
     ],
   };
 
