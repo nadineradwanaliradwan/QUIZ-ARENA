@@ -10,6 +10,7 @@ import 'views/game/question_screen.dart';
 import 'views/game/results_screen.dart';
 import 'views/home/home_screen.dart';
 import 'views/profile/profile_screens.dart';
+import 'views/setup/game_setup_screen.dart'; // ADDED
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,7 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: themeController.mode,
+        initialRoute: GameSetupScreen.routeName, // ADDED (temporary, remove before commit)
         routes: {
           LoginScreen.routeName: (_) => const LoginScreen(),
           RegisterScreen.routeName: (_) => const RegisterScreen(),
@@ -43,6 +45,7 @@ class MyApp extends StatelessWidget {
           GameBoardScreen.routeName: (_) => const GameBoardScreen(),
           QuestionScreen.routeName: (_) => QuestionScreen(voice: voice),
           ResultsScreen.routeName: (_) => const ResultsScreen(),
+          GameSetupScreen.routeName: (_) => const GameSetupScreen(), // ADDED
         },
       ),
     );
