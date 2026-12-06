@@ -31,6 +31,7 @@ class MyApp extends StatelessWidget {
       listenable: themeController,
       builder: (context, _) => MaterialApp(
         title: 'Quiz Arena',
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: themeController.mode,
