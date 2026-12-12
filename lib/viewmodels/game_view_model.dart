@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/game/scoring.dart';
@@ -79,9 +80,10 @@ class GameViewModel extends ChangeNotifier {
     required this.config,
     required this._boards,
     Random? random,
-    this._now = DateTime.now,
+    DateTime Function()? now,
     this.questionTime = const Duration(seconds: 20),
   }) : _random = random ?? Random(),
+       _now = now ?? (() => clock.now()),
        _scores = List.filled(config.playerNames.length, 0),
        _streaks = List.filled(config.playerNames.length, 0),
        _fiftyFifty = List.filled(config.playerNames.length, true),
