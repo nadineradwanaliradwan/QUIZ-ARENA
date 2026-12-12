@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'pack_editor_screen.dart';
+
+/// Home's Packs tab. No app bar of its own: Home's shows above it.
 class MyPacksScreen extends StatelessWidget {
   const MyPacksScreen({super.key});
 
@@ -48,9 +52,8 @@ class MyPacksScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: AppBar(title: const Text('My Packs')),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () => context.push(PackEditorScreen.routeName),
         child: Icon(Icons.add),
       ),
       body: packs.isEmpty
@@ -76,7 +79,11 @@ class MyPacksScreen extends StatelessWidget {
                           icon: Icon(Icons.play_arrow),
                           onPressed: () {},
                         ),
-                        IconButton(icon: Icon(Icons.edit), onPressed: () {}),
+                        IconButton(
+                          icon: Icon(Icons.edit),
+                          onPressed: () =>
+                              context.push(PackEditorScreen.routeName),
+                        ),
                         IconButton(icon: Icon(Icons.delete), onPressed: () {}),
                       ],
                     ),
