@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../auth/auth_screens.dart';
+import '../challenges/challenges_screen.dart';
 
 /// Body of Home's Profile tab: avatar, nickname, stats and links to match
-/// history and challenges. Layout only for now: the numbers will come from
-/// the player's view-model, and the links get wired when those screens land.
+/// history and challenges. The numbers will come from the player's
+/// view-model, and Match history gets wired when its screen lands.
 class ProfileTab extends StatelessWidget {
   const ProfileTab({
     super.key,
@@ -100,8 +102,7 @@ class ProfileTab extends StatelessWidget {
                 title: const Text('Challenges'),
                 subtitle: const Text('Sent and received'),
                 trailing: const Icon(Icons.chevron_right),
-                // Wired to the Challenges screen when it lands.
-                onTap: () {},
+                onTap: () => context.push(ChallengesScreen.routeName),
               ),
             ],
           ),
@@ -189,11 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.logout),
               title: const Text('Log out'),
               // Clears the stack so Back can't return to a logged-out session.
-              onTap: () => Navigator.pushNamedAndRemoveUntil(
-                context,
-                LoginScreen.routeName,
-                (_) => false,
-              ),
+              onTap: () => context.go(LoginScreen.routeName),
             ),
           ],
         ),

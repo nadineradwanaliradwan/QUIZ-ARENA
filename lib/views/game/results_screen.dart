@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../home/home_screen.dart';
 import 'game_view_data.dart';
 
 /// End of a game: final scores (winner first), actions, and a review of
-/// every question.
+/// every question. Home and Back both leave for Home, never back into the
+/// finished game.
 class ResultsScreen extends StatelessWidget {
   const ResultsScreen({
     super.key,
@@ -16,6 +19,9 @@ class ResultsScreen extends StatelessWidget {
 
   final List<PlayerScore> players;
   final List<ReviewItem> review;
+
+  /// go replaces the stack, so the game and its setup are gone.
+  static void _home(BuildContext context) => context.go(HomeScreen.routeName);
 
   @override
   Widget build(BuildContext context) {
@@ -29,61 +35,67 @@ class ResultsScreen extends StatelessWidget {
       [final first, ...] => '${first.name} wins!',
       [] => 'Game over',
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Results'),
-        automaticallyImplyLeading: false,
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                Text(headline, style: text.headlineSmall, textAlign: .center),
-                const SizedBox(height: AppSpacing.md),
-                for (final (i, p) in ranked.indexed)
-                  Card.filled(
-                    color: i == 0 ? colors.primaryContainer : null,
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        child: i == 0
-                            ? const Icon(Icons.emoji_events)
-                            : Text('${i + 1}'),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _home(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Results'),
+          automaticallyImplyLeading: false,
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                children: [
+                  Text(headline, style: text.headlineSmall, textAlign: .center),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final (i, p) in ranked.indexed)
+                    Card.filled(
+                      color: i == 0 ? colors.primaryContainer : null,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          child: i == 0
+                              ? const Icon(Icons.emoji_events)
+                              : Text('${i + 1}'),
+                        ),
+                        title: Text(p.name, maxLines: 1, overflow: .ellipsis),
+                        trailing: Text('${p.score}', style: text.titleLarge),
                       ),
-                      title: Text(p.name, maxLines: 1, overflow: .ellipsis),
-                      trailing: Text('${p.score}', style: text.titleLarge),
                     ),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    alignment: .center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () {},
+                        icon: const Icon(Icons.replay),
+                        label: const Text('Rematch'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () {},
+                        icon: const Icon(Icons.share_outlined),
+                        label: const Text('Share'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _home(context),
+                        icon: const Icon(Icons.home_outlined),
+                        label: const Text('Home'),
+                      ),
+                    ],
                   ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  alignment: .center,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.replay),
-                      label: const Text('Rematch'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.share_outlined),
-                      label: const Text('Share'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.home_outlined),
-                      label: const Text('Home'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text('Review', style: text.titleLarge),
-                const SizedBox(height: AppSpacing.sm),
-                for (final r in review) _ReviewCard(item: r),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Review', style: text.titleLarge),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final r in review) _ReviewCard(item: r),
+                ],
+              ),
             ),
           ),
         ),

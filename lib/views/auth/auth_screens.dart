@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../home/home_screen.dart';
@@ -51,8 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Align(
           alignment: .centerRight,
           child: TextButton(
-            onPressed: () =>
-                Navigator.pushNamed(context, ForgotPasswordScreen.routeName),
+            onPressed: () => context.push(ForgotPasswordScreen.routeName),
             child: const Text('Forgot password?'),
           ),
         ),
@@ -62,9 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         OutlinedButton(
           // ponytail: guest goes straight to Home; real guest sign-in comes
-          // with Firebase Auth.
-          onPressed: () =>
-              Navigator.pushReplacementNamed(context, HomeScreen.routeName),
+          // with Firebase Auth. go replaces the stack, so Back can't return
+          // to Login.
+          onPressed: () => context.go(HomeScreen.routeName),
           child: const Text('Continue as guest'),
         ),
         // Wrap, not Row: drops "Register" to a new line on narrow screens.
@@ -74,8 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const Text("Don't have an account?"),
             TextButton(
-              onPressed: () =>
-                  Navigator.pushNamed(context, RegisterScreen.routeName),
+              onPressed: () => context.push(RegisterScreen.routeName),
               child: const Text('Register'),
             ),
           ],

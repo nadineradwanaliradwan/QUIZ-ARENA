@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/fake/fake_categories.dart';
@@ -23,9 +24,8 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     super.dispose();
   }
 
-  void _start() => Navigator.of(
-    context,
-  ).pushNamed(GameScreen.routeName, arguments: _vm.buildConfig());
+  void _start() =>
+      context.push(GameScreen.routeName, extra: _vm.buildConfig());
 
   @override
   Widget build(BuildContext context) {

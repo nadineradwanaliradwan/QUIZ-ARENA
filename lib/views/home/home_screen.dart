@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/voice/spoken_option_matcher.dart';
 import '../../core/voice/voice_controller.dart';
-import '../profile/profile_screens.dart';
 import '../leaderboard/leaderboard_screen.dart';
+import '../packs/my_packs_screen.dart';
+import '../profile/profile_screens.dart';
+import '../setup/game_setup_screen.dart';
 
 /// The hub every game mode starts from, plus the bottom navigation to Packs,
-/// Leaderboards and Profile. Layout only for now: [nickname] and [streak]
-/// will come from the player's view-model, and the tiles get wired to Game
-/// Setup when it lands.
+/// Leaderboards and Profile. [nickname] and [streak] will come from the
+/// player's view-model.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -56,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
       } else if (index < _tabs.length) {
         setState(() => _tab = index);
       } else {
-        Navigator.pushNamed(context, SettingsScreen.routeName);
+        context.push(SettingsScreen.routeName);
       }
     } on VoiceException catch (e) {
       message = e.message;
@@ -95,17 +97,20 @@ class _HomeScreenState extends State<HomeScreen> {
             IconButton(
               tooltip: 'Settings',
               icon: const Icon(Icons.settings_outlined),
-              onPressed: () =>
-                  Navigator.pushNamed(context, SettingsScreen.routeName),
+              onPressed: () => context.push(SettingsScreen.routeName),
             ),
         ],
       ),
       body: SafeArea(
         child: switch (_tab) {
-          0 => _HomeTab(nickname: widget.nickname, streak: widget.streak),
+          0 => _HomeTab(
+            nickname: widget.nickname,
+            streak: widget.streak,
+            onPacks: () => setState(() => _tab = 1),
+          ),
+          1 => const MyPacksScreen(),
           2 => const LeaderboardsScreen(),
-          3 => ProfileTab(nickname: widget.nickname),
-          _ => Center(child: Text('${_tabs[_tab].label} coming soon')),
+          _ => ProfileTab(nickname: widget.nickname),
         },
       ),
       bottomNavigationBar: NavigationBar(
@@ -125,10 +130,17 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.nickname, required this.streak});
+  const _HomeTab({
+    required this.nickname,
+    required this.streak,
+    required this.onPacks,
+  });
 
   final String nickname;
   final int streak;
+
+  /// Custom pack opens the Packs tab; every other mode opens Game setup.
+  final VoidCallback onPacks;
 
   static const _modes = [
     (icon: Icons.person, title: 'Solo', subtitle: 'Play on your own'),
@@ -189,8 +201,9 @@ class _HomeTab extends StatelessWidget {
                 Card.filled(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    // Wired to Game Setup when that screen lands.
-                    onTap: () {},
+                    onTap: m.title == 'Custom pack'
+                        ? onPacks
+                        : () => context.push(GameSetupScreen.routeName),
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Column(
