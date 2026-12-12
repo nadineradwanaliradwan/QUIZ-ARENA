@@ -1,13 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/validators.dart';
+import '../../viewmodels/auth_view_model.dart';
 import '../home/home_screen.dart';
 
-// Login, Register and Forgot password: layout only for now. Each form keeps
-// its text in controllers owned by the screen's State, so typed text survives
-// rotation. Validators and sign-in logic plug into the Form/TextFormField
-// widgets later.
+// Login, Register and Forgot password. Each form keeps its text in
+// controllers owned by the screen's State, so typed text survives rotation.
+// Sign-in itself goes through [AuthViewModel].
+
+/// Validates [form] (if any), runs [action], then calls [onDone] or shows
+/// the error. Defaults to going Home; go replaces the stack, so Back can't
+/// return to the auth screens.
+Future<void> _submit(
+  BuildContext context,
+  GlobalKey<FormState>? form,
+  Future<String?> Function(AuthViewModel vm) action, {
+  void Function()? onDone,
+}) async {
+  if (form != null && !form.currentState!.validate()) return;
+  final error = await action(context.read<AuthViewModel>());
+  if (!context.mounted) return;
+  if (error != null) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  } else {
+    (onDone ?? () => context.go(HomeScreen.routeName))();
+  }
+}
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -48,6 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
           controller: _password,
           label: 'Password',
           action: TextInputAction.done,
+          validator: (v) => Validators.required(v, 'password'),
         ),
         Align(
           alignment: .centerRight,
@@ -56,15 +78,18 @@ class _LoginScreenState extends State<LoginScreen> {
             child: const Text('Forgot password?'),
           ),
         ),
-        FilledButton(
-          onPressed: () => _formKey.currentState!.validate(),
-          child: const Text('Login'),
+        _SubmitButton(
+          label: 'Login',
+          onPressed: () => _submit(
+            context,
+            _formKey,
+            (vm) => vm.signIn(_email.text, _password.text),
+          ),
         ),
         OutlinedButton(
-          // ponytail: guest goes straight to Home; real guest sign-in comes
-          // with Firebase Auth. go replaces the stack, so Back can't return
-          // to Login.
-          onPressed: () => context.go(HomeScreen.routeName),
+          onPressed: context.watch<AuthViewModel>().busy
+              ? null
+              : () => _submit(context, null, (vm) => vm.signInAsGuest()),
           child: const Text('Continue as guest'),
         ),
         // Wrap, not Row: drops "Register" to a new line on narrow screens.
@@ -122,17 +147,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           autofillHints: const [AutofillHints.nickname],
           textInputAction: TextInputAction.next,
+          // ponytail: required only; length and uniqueness rules are #11.
+          validator: (v) => Validators.required(v, 'nickname'),
         ),
         _EmailField(controller: _email),
-        _PasswordField(controller: _password, label: 'Password'),
+        _PasswordField(
+          controller: _password,
+          label: 'Password',
+          validator: Validators.password,
+        ),
         _PasswordField(
           controller: _confirm,
           label: 'Confirm password',
           action: TextInputAction.done,
+          validator: (v) =>
+              v == _password.text ? null : "Passwords don't match",
         ),
-        FilledButton(
-          onPressed: () => _formKey.currentState!.validate(),
-          child: const Text('Create account'),
+        _SubmitButton(
+          label: 'Create account',
+          onPressed: () => _submit(
+            context,
+            _formKey,
+            (vm) => vm.signUp(_nickname.text, _email.text, _password.text),
+          ),
         ),
       ],
     );
@@ -170,9 +207,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         _EmailField(controller: _email, action: TextInputAction.done),
-        FilledButton(
-          onPressed: () => _formKey.currentState!.validate(),
-          child: const Text('Send reset link'),
+        _SubmitButton(
+          label: 'Send reset link',
+          onPressed: () => _submit(
+            context,
+            _formKey,
+            (vm) => vm.sendPasswordReset(_email.text),
+            onDone: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Check your email for the reset link.'),
+                ),
+              );
+              context.pop();
+            },
+          ),
         ),
       ],
     );
@@ -239,7 +288,30 @@ class _EmailField extends StatelessWidget {
     keyboardType: TextInputType.emailAddress,
     autofillHints: const [AutofillHints.email],
     textInputAction: action,
+    validator: Validators.email,
   );
+}
+
+/// The form's main button: disabled with a spinner while Firebase works.
+class _SubmitButton extends StatelessWidget {
+  const _SubmitButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = context.watch<AuthViewModel>().busy;
+    return FilledButton(
+      onPressed: busy ? null : onPressed,
+      child: busy
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Text(label),
+    );
+  }
 }
 
 /// Password field with a show/hide toggle.
@@ -247,12 +319,14 @@ class _PasswordField extends StatefulWidget {
   const _PasswordField({
     required this.controller,
     required this.label,
+    required this.validator,
     this.action = TextInputAction.next,
   });
 
   final TextEditingController controller;
   final String label;
   final TextInputAction action;
+  final FormFieldValidator<String> validator;
 
   @override
   State<_PasswordField> createState() => _PasswordFieldState();
@@ -276,5 +350,6 @@ class _PasswordFieldState extends State<_PasswordField> {
     ),
     autofillHints: const [AutofillHints.password],
     textInputAction: widget.action,
+    validator: widget.validator,
   );
 }

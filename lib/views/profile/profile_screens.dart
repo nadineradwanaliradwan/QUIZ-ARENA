@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../viewmodels/auth_view_model.dart';
 import '../auth/auth_screens.dart';
 import '../challenges/challenges_screen.dart';
 
@@ -190,7 +192,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.logout),
               title: const Text('Log out'),
               // Clears the stack so Back can't return to a logged-out session.
-              onTap: () => context.go(LoginScreen.routeName),
+              onTap: () async {
+                await context.read<AuthViewModel>().signOut();
+                if (context.mounted) context.go(LoginScreen.routeName);
+              },
             ),
           ],
         ),

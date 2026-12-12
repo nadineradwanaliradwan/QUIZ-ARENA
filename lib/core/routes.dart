@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/models/game_config.dart';
 import '../data/repositories/board_repository.dart';
+import '../viewmodels/auth_view_model.dart';
 import '../views/auth/auth_screens.dart';
 import '../views/challenges/challenges_screen.dart';
 import '../views/game/game_screen.dart';
@@ -12,7 +13,8 @@ import '../views/setup/game_setup_screen.dart';
 import 'theme/theme_controller.dart';
 import 'voice/voice_controller.dart';
 
-/// Every screen's path, in one place. Login is `/`, so the app opens on it.
+/// Every screen's path, in one place. The app opens on Login (`/`), or
+/// straight on Home when a player is still signed in from last time.
 ///
 /// Screens use `context.go` to replace the stack (guest to Home, logout,
 /// Results to Home) and `context.push` to open a page with a back arrow.
@@ -23,7 +25,12 @@ GoRouter appRouter({
   required ThemeController themeController,
   required VoiceController voice,
   required BoardRepository boards,
+  required AuthViewModel auth,
 }) => GoRouter(
+  // ponytail: read once at launch; the Splash screen (#3) can take this over.
+  initialLocation: auth.isSignedIn
+      ? HomeScreen.routeName
+      : LoginScreen.routeName,
   routes: [
     GoRoute(
       path: LoginScreen.routeName,
@@ -39,7 +46,7 @@ GoRouter appRouter({
     ),
     GoRoute(
       path: HomeScreen.routeName,
-      builder: (_, _) => HomeScreen(voice: voice),
+      builder: (_, _) => HomeScreen(voice: voice, nickname: auth.nickname),
     ),
     GoRoute(
       path: SettingsScreen.routeName,

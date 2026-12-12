@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // players/<uid>: written once at sign-up by that player. Anyone signed
+    // in may read it, so nicknames can be checked for uniqueness (#11).
+    match /players/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() > 0
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
+  }
+}

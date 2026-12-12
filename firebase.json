@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "quiz-arena-ecb82",
+          "appId": "1:393332068566:android:0f6ecfa582e5631ad1b977",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "quiz-arena-ecb82",
+          "configurations": {
+            "android": "1:393332068566:android:0f6ecfa582e5631ad1b977"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
