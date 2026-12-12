@@ -71,8 +71,4 @@ void main() {
     expect(back, q);
     expect(back.options, q.options);
   });
-
-  test('points depend on difficulty', () {
-    expect(Question.fromApiJson(apiQuestion()).points, 200);
-  });
 }

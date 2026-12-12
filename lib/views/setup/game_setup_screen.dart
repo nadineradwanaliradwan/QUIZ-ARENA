@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/fake/fake_categories.dart';
 import '../../viewmodels/game_setup_view_model.dart';
+import '../game/game_screen.dart';
 
 class GameSetupScreen extends StatefulWidget {
   const GameSetupScreen({super.key});
@@ -22,13 +23,9 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     super.dispose();
   }
 
-  // ADDED: what Start does for now (the board link comes later).
-  void _start() {
-    final config = _vm.buildConfig();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Starting: $config')));
-  }
+  void _start() => Navigator.of(
+    context,
+  ).pushNamed(GameScreen.routeName, arguments: _vm.buildConfig());
 
   @override
   Widget build(BuildContext context) {
