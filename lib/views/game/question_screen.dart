@@ -19,8 +19,11 @@ class QuestionScreen extends StatefulWidget {
     this.score = 1200,
     this.question = sampleQuestion,
     this.answers = sampleAnswers,
+    this.hidden = const {},
     this.voice,
     this.onAnswer,
+    this.onFiftyFifty,
+    this.onSkip,
   });
 
   static const routeName = '/game/question';
@@ -37,11 +40,20 @@ class QuestionScreen extends StatefulWidget {
   /// Options A–D, in display order.
   final List<String> answers;
 
+  /// Indices of options removed by 50/50; their slots stay empty.
+  final Set<int> hidden;
+
   /// Reads the question aloud and listens for the answer; null disables voice.
   final VoiceController? voice;
 
   /// Called with the picked option's index, by tap or by voice.
   final ValueChanged<int>? onAnswer;
+
+  /// Called by the 50/50 button; null disables it.
+  final VoidCallback? onFiftyFifty;
+
+  /// Called by the Skip button; null disables it.
+  final VoidCallback? onSkip;
 
   @override
   State<QuestionScreen> createState() => _QuestionScreenState();
@@ -119,7 +131,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     final heard = await _useVoice((v) => v.hear());
     if (!_current(run)) return;
     final index = matchSpokenOption(heard, widget.answers);
-    if (index != null) return _pick(index);
+    if (index != null && !widget.hidden.contains(index)) return _pick(index);
     if (retry) {
       await _useVoice((v) => v.speak(_retryPrompt));
       if (_current(run)) await _listen(run);
@@ -129,7 +141,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 
   void _pick(int index) {
-    if (_picked != null) return;
+    if (_picked != null || widget.hidden.contains(index)) return;
     _run++;
     setState(() => _picked = index);
     widget.onAnswer?.call(index);
@@ -243,12 +255,15 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       ),
                       children: [
                         for (final (i, a) in widget.answers.indexed)
-                          _AnswerButton(
-                            index: i,
-                            text: a,
-                            selected: _picked == i,
-                            onPressed: () => _pick(i),
-                          ),
+                          if (widget.hidden.contains(i))
+                            const SizedBox.shrink()
+                          else
+                            _AnswerButton(
+                              index: i,
+                              text: a,
+                              selected: _picked == i,
+                              onPressed: () => _pick(i),
+                            ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -258,12 +273,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       runSpacing: AppSpacing.sm,
                       children: [
                         OutlinedButton.icon(
-                          onPressed: () {},
+                          onPressed: widget.onFiftyFifty,
                           icon: const Icon(Icons.filter_2),
                           label: const Text('50/50'),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () {},
+                          onPressed: widget.onSkip,
                           icon: const Icon(Icons.skip_next),
                           label: const Text('Skip'),
                         ),

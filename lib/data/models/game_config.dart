@@ -15,7 +15,7 @@ class GameConfig {
   /// Questions per column: 3, 4 or 5. Row 1 is worth 100, row 5 is 500.
   final int rows;
 
-  /// Turn order, 2–4 names.
+  /// Turn order, 1–4 names.
   final List<String> playerNames;
 
   /// Tile values from top to bottom, e.g. [100, 200, 300] for 3 rows.
