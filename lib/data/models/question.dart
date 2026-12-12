@@ -26,11 +26,6 @@ class Question {
   List<String> get incorrectAnswers =>
       options.where((o) => o != correctAnswer).toList();
   bool isCorrect(String answer) => answer == correctAnswer;
-  int get points => switch (difficulty) {
-    Difficulty.easy => 100,
-    Difficulty.medium => 200,
-    Difficulty.hard => 300,
-  };
 
   static String _decode(Object? value) =>
       utf8.decode(base64.decode(value as String));
